@@ -1,4 +1,5 @@
 import glob
+import json
 import os
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
@@ -103,3 +104,18 @@ def save(
     train.to_parquet(os.path.join(out_dir, "train.parquet"), index=False)
     test.to_parquet(os.path.join(out_dir, "test.parquet"), index=False)
     print(f"\nSaved all.parquet, train.parquet, test.parquet to {out_dir}/")
+
+
+def save_features(
+    features_train: pd.DataFrame,
+    features_test: pd.DataFrame,
+    groups: dict[str, list[str]],
+    out_dir: str = OUT_DIR,
+) -> None:
+    """Write the train/test feature tables and the feature-group lists to out_dir."""
+    os.makedirs(out_dir, exist_ok=True)
+    features_train.to_parquet(os.path.join(out_dir, "features_train.parquet"), index=False)
+    features_test.to_parquet(os.path.join(out_dir, "features_test.parquet"), index=False)
+    with open(os.path.join(out_dir, "feature_groups.json"), "w") as f:
+        json.dump(groups, f, indent=2)
+    print(f"Saved features_train.parquet, features_test.parquet, feature_groups.json to {out_dir}/")
