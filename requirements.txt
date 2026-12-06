@@ -6,3 +6,4 @@ tqdm
 boto3
 matplotlib
 seaborn
+pytest

@@ -68,8 +68,10 @@ python main.py
 jupyter lab 01_eda.ipynb
 ```
 
-The remaining step of the planned pipeline, a feature-engineering module
-(`physionet_sepsis/features.py`), is not implemented yet; see Status below.
+Running `python main.py` also builds the causal features for the train and test
+splits and writes `processed/features_train.parquet`,
+`processed/features_test.parquet` and `processed/feature_groups.json`; see
+Methodology and Status below.
 
 Expected layout of the data directory (created automatically by the download):
 
@@ -85,24 +87,22 @@ data/
 
 ```
 .
-├── main.py                  # entry point: load → split → report → save
+├── main.py                  # entry point: load → split → report → save → build features
 ├── physionet_sepsis/
-│   ├── __init__.py          # re-exports the public functions
+│   ├── __init__.py          # empty, marks the directory as a package
 │   ├── load.py              # downloads and merges the .psv files; saves processed/*.parquet
 │   ├── preprocess.py        # patient-level stratified train/test split
+│   ├── features.py          # causal, per-patient feature engineering
 │   └── report.py            # summary and missingness reporting
 ├── 01_eda.ipynb             # exploratory data analysis on the training split
+├── tests/
+│   └── test_features.py     # exactness, causality and no-leakage tests for the features
+├── docs/
+│   └── features_walkthrough.md  # plain-English walkthrough of every feature function
 ├── requirements.txt
 ├── README.md
 ├── data/                    # raw data (git-ignored)
 └── processed/               # parquet outputs (git-ignored)
-```
-
-Planned, not yet in the repository:
-
-```
-physionet_sepsis/
-└── features.py              # will build causal, per-patient features
 ```
 
 Run everything from the project root: `main.py` and the notebook both import the
@@ -131,15 +131,35 @@ Running it needs `matplotlib` and `seaborn` (already in `requirements.txt`).
 - **Preprocessing fit on training data only.** Imputation and scaling statistics never see the test set.
 - **No accuracy.** With 1.8% positive rows, a model that always predicts "no sepsis" is 98.2% accurate and useless. We report AUROC, AUPRC, recall/precision and false alarms per patient-day.
 
-### Planned features (`physionet_sepsis/features.py`)
+### Features (`physionet_sepsis/features.py`)
 
-| Group | Description |
-|---|---|
-| Forward-fill | Last observed value of each variable, carried forward within the patient |
-| Rolling (6 h) | Mean, min, max, std of key vitals over the past 6 hours |
-| Deltas | 1-hour and 6-hour changes |
-| Missingness | Was it measured this hour? Hours since last measurement, number of measurements so far |
-| Clinical scores | SIRS score (also used as a rule-based baseline), shock index (HR/SBP) |
+All features are **causal and per-patient**: every value at hour *t* is computed with
+`groupby("patient_id")` using only hours ≤ *t* of the same patient (forward-fill only,
+trailing windows only, no whole-stay statistics). This is enforced by the truncation test
+in `tests/test_features.py`. `build_features` runs the steps below in order — the
+missingness signals are read from the raw NaNs *before* forward-fill fills them in — and
+`main.py` applies it to the train and test splits separately.
+
+| Group | Columns | Description |
+|---|---|---|
+| Missingness | `<col>_measured`, `<col>_hours_since`, `<col>_n_measured` | Was it measured this hour? Hours since the last measurement, and the running count so far |
+| Forward-fill | `<col>_ffill` | Last observed value of each vital/lab, carried forward within the patient |
+| Rolling (6 h) | `<col>_roll6_{mean,min,max,std}` | Trailing-6-hour summaries of HR, O2Sat, Temp, SBP, MAP, Resp (on the forward-filled value) |
+| Deltas | `<col>_delta1`, `<col>_delta6` | Change vs 1 and 6 hours earlier for the same six vitals |
+| Clinical scores | `sirs_score`, `shock_index` | SIRS score 0–4 (also the rule-based baseline) and shock index (HR/SBP) |
+
+`feature_groups` names three overlapping-only-on-demographics sets for the patient-vs-doctor
+experiment, saved to `processed/feature_groups.json`:
+
+| Set | Contents | Size |
+|---|---|---|
+| **values** (A) | forward-filled values, rolling, deltas, shock index, demographics | 77 |
+| **test_orders** (B) | the missingness/timing columns, demographics | 108 |
+| **all** (C) | A ∪ B plus `sirs_score` | 180 |
+
+The engineered train/test tables are `processed/features_train.parquet` (1,240,596 × 218)
+and `processed/features_test.parquet` (311,614 × 218). A full plain-English walkthrough of
+each function is in [`docs/features_walkthrough.md`](docs/features_walkthrough.md).
 
 ### Models
 
@@ -167,7 +187,7 @@ Train on hospital A, test on hospital B (and the reverse), and compare with the 
 - [x] Dataset downloaded and verified
 - [x] Loading and patient-level split
 - [x] Exploratory data analysis
-- [ ] Causal feature engineering
+- [x] Causal feature engineering
 - [ ] Baselines and model comparison
 - [ ] Patient-vs-doctor experiment
 - [ ] Cross-hospital evaluation
