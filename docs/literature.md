@@ -1,7 +1,5 @@
 # Literature review
 
-**Task Ş1** · Owner: Fatma Şevval Akgül · Feeds the report's *Introduction / Related work* (Ş2) and *Limitations* (Ş3)
-
 Six papers, chosen to cover the three questions on pitch slide 6:
 
 1. **Is the model reading the patient or the doctor?**
@@ -184,15 +182,6 @@ Among the papers reviewed here, none separates the **value** signal from the **t
 
 ---
 
-## Notes for the team (suggestions from the literature, to discuss)
-
-1. **ICULOS in both feature sets (→ K4).** Time since admission was the winner's most important feature (utility 0.282 on its own). It is part of the demographics that both our Model A and Model B contain. A small "demographics only" reference model would show how much of A's and B's score comes from ICULOS alone.
-2. **Model A may still see test orders indirectly (→ K4, B2).** A lab's `_ffill` value stays empty until the lab is first measured, and LightGBM can use NaN directly. If Model A should truly see "values only", check that these NaNs are imputed (e.g. with the training median) before fitting A. Even then, a forward-filled lab only changes when it is re-ordered, so A cannot be made 100% free of ordering information. This belongs in Limitations (Ş3).
-3. **Report within-hospital and cross-hospital scores side by side (→ B4).** Morrill's patient-grouped CV still overestimated performance on a new hospital by a wide margin.
-4. **Tune the logistic-regression baseline properly (→ B2, B3).** Use class weights and a few interaction terms, as Wolfrath et al. recommend; otherwise "LightGBM beats LR" tells us little.
-5. **Optional (→ B1):** also compute the challenge's normalised utility, so readers can relate our numbers to 0.360 and −0.123. It is not directly comparable, because our test split is not the hidden test set.
-
----
 
 ## References
 
