@@ -1,0 +1,17 @@
+metric,model,estimate,low,high
+auroc,sirs,0.64765,0.63897,0.65625
+auroc,boosting__demographics,0.72449,0.71370,0.73569
+auroc,boosting__values,0.82210,0.81483,0.82856
+auroc,boosting__test_orders,0.79684,0.78887,0.80409
+auroc,boosting__all,0.83372,0.82760,0.84091
+auroc,boosting__all - boosting__values,0.01161,0.00771,0.01503
+auroc,boosting__all - boosting__test_orders,0.03688,0.03046,0.04315
+auroc,boosting__values - boosting__test_orders,0.02527,0.01726,0.03407
+auprc,sirs,0.03014,0.02863,0.03151
+auprc,boosting__demographics,0.06624,0.06100,0.07164
+auprc,boosting__values,0.09809,0.09112,0.10511
+auprc,boosting__test_orders,0.08808,0.08095,0.09633
+auprc,boosting__all,0.10709,0.09993,0.11506
+auprc,boosting__all - boosting__values,0.00900,0.00455,0.01337
+auprc,boosting__all - boosting__test_orders,0.01902,0.01245,0.02486
+auprc,boosting__values - boosting__test_orders,0.01002,0.00311,0.01628
