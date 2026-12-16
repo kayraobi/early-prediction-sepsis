@@ -88,17 +88,32 @@ data/
 ```
 .
 ├── main.py                  # entry point: load → split → report → save → build features
+├── run_experiments.py       # all planned experiments, training split only
+├── run_final_test.py        # the single test-set evaluation; refuses to run twice
+├── run_hospital_experiments.py  # extra hospital analyses, training split only
+├── make_figures.py          # draws docs/figures/ from results/
 ├── physionet_sepsis/
 │   ├── __init__.py          # empty, marks the directory as a package
 │   ├── load.py              # downloads and merges the .psv files; saves processed/*.parquet
 │   ├── preprocess.py        # patient-level stratified train/test split
 │   ├── features.py          # causal, per-patient feature engineering
+│   ├── train.py             # models and patient-grouped cross-validation
+│   ├── evaluate.py          # AUROC/AUPRC, alarm metrics, utility score, bootstrap intervals
+│   ├── explain.py           # SHAP importance
+│   ├── figures.py           # plotting functions
 │   └── report.py            # summary and missingness reporting
 ├── 01_eda.ipynb             # exploratory data analysis on the training split
+├── 02_models_and_results.ipynb  # every experiment and result in one place, explained
 ├── tests/
-│   └── test_features.py     # exactness, causality and no-leakage tests for the features
+│   ├── test_features.py     # exactness, causality and no-leakage tests for the features
+│   ├── test_train.py        # patient-disjoint folds, preprocessing fitted on training rows
+│   └── test_evaluate.py     # metrics checked by hand and against the official utility rules
+├── results/                 # one CSV per experiment
 ├── docs/
-│   └── features_walkthrough.md  # plain-English walkthrough of every feature function
+│   ├── features_walkthrough.md  # plain-English walkthrough of every feature function
+│   ├── literature.md        # literature review
+│   ├── diary.md             # project diary: what we tried, why, and what came out
+│   └── figures/             # figures drawn by make_figures.py
 ├── requirements.txt
 ├── README.md
 ├── data/                    # raw data (git-ignored)
@@ -163,7 +178,7 @@ each function is in [`docs/features_walkthrough.md`](docs/features_walkthrough.m
 
 ### Models
 
-SIRS rule (baseline) → Logistic Regression → Random Forest → XGBoost / LightGBM, all evaluated with the same patient-grouped folds. SHAP is used to explain predictions.
+SIRS rule (baseline) → Logistic Regression → Random Forest → gradient boosting (scikit-learn's `HistGradientBoostingClassifier`, the same family as LightGBM), all evaluated with the same patient-grouped folds. SHAP is used to explain predictions.
 
 ### The key experiment: patient or doctor?
 
@@ -182,15 +197,46 @@ Doctors order tests when they already suspect sepsis, so *whether* a test was or
 
 Train on hospital A, test on hospital B (and the reverse), and compare with the within-hospital score.
 
+## Results
+
+Test set (8,068 patients, used once; thresholds chosen on training data):
+
+| Model | AUROC (95% interval) | AUPRC | Utility | Recall | Precision | False alarms / patient-day |
+|---|---|---|---|---|---|---|
+| SIRS rule | 0.637 (0.618 to 0.655) | 0.030 | 0.034 | 51% | 3% | 7.0 |
+| Logistic Regression, C | 0.796 (0.782 to 0.811) | 0.092 | 0.348 | 60% | 6% | 3.8 |
+| Random Forest, C | 0.847 (0.833 to 0.859) | 0.121 | 0.415 | 72% | 6% | 4.6 |
+| Boosting, B | 0.810 (0.794 to 0.827) | 0.097 | 0.373 | 66% | 6% | 4.3 |
+| Boosting, A | 0.830 (0.816 to 0.845) | 0.095 | 0.374 | 68% | 6% | 4.5 |
+| Boosting, C | 0.844 (0.830 to 0.857) | 0.113 | 0.401 | 69% | 6% | 4.3 |
+
+A = values, B = test orders, C = both. A random model has an AUPRC of 0.018.
+
+- **The models clearly beat SIRS**, but only about 6% of their alarm hours are correct.
+- **Patient or doctor? Both.** Knowing only which tests were ordered (B) is nearly as good as knowing the results (A).
+- **Equal scores do not mean equal trust.** Random Forest and boosting tie on the test set, yet in the other hospital Random Forest keeps much more of its score (0.817 and 0.760, against 0.714 and 0.718).
+
+The full story, including what did not work, is in [`docs/diary.md`](docs/diary.md) and
+[`02_models_and_results.ipynb`](02_models_and_results.ipynb).
+
+```bash
+python run_experiments.py           # cross-validated experiments
+python run_hospital_experiments.py  # extra analyses; needs the scores saved by run_experiments.py
+python make_figures.py              # figures from results/
+```
+
+`run_final_test.py` has already been used and stops if `results/test_final.csv` exists.
+
 ## Status
 
 - [x] Dataset downloaded and verified
 - [x] Loading and patient-level split
 - [x] Exploratory data analysis
 - [x] Causal feature engineering
-- [ ] Baselines and model comparison
-- [ ] Patient-vs-doctor experiment
-- [ ] Cross-hospital evaluation
+- [x] Baselines and model comparison
+- [x] Patient-vs-doctor experiment
+- [x] Cross-hospital evaluation
+- [x] Final test-set evaluation (run once)
 - [ ] Final report
 
 ## References

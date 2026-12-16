@@ -15,8 +15,10 @@ The full methodology lives in `README.md`. Treat it as the source of truth for w
 
 ## Current status
 
-Done: data download, loading, patient-level split, reporting, EDA notebook.
-Not done: causal feature engineering, baselines and models, the patient-vs-doctor experiment, cross-hospital evaluation, final report.
+Done: data download, loading, patient-level split, reporting, EDA notebook, causal feature engineering, baselines and models, the patient-vs-doctor experiment, cross-hospital evaluation, the final test run.
+Not done: final report and presentation.
+
+The test split has been used once (`results/test_final.csv`). Do not run it again and do not change models because of it. New analyses use the training split only and are reported as additions made after the test. `docs/diary.md` records every experiment.
 
 Do not build later stages unprompted. Implement only what was asked.
 
@@ -38,7 +40,7 @@ Do not build later stages unprompted. Implement only what was asked.
 └── processed/               # parquet outputs (git-ignored)
 ```
 
-Planned: `physionet_sepsis/features.py` (causal per-patient features), then modeling and evaluation modules.
+Added later: `features.py` (causal features), `train.py` (models and folds), `evaluate.py` (metrics), `explain.py` (SHAP) and `figures.py` (plots) in the package. The scripts `run_experiments.py`, `run_final_test.py`, `run_hospital_experiments.py` and `make_figures.py` combine them, so the modules still do not import each other.
 
 Always run things from the project root. `data/` and `processed/` are relative paths, and the package and notebook assume that working directory.
 
