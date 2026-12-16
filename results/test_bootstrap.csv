@@ -1,0 +1,27 @@
+metric,model,estimate,low,high
+auroc,sirs,0.63658,0.61818,0.65487
+auroc,logistic__values,0.74615,0.72684,0.76730
+auroc,logistic__test_orders,0.76660,0.74989,0.78334
+auroc,logistic__all,0.79635,0.78173,0.81066
+auroc,forest__values,0.82697,0.81267,0.84078
+auroc,forest__test_orders,0.81868,0.80342,0.83334
+auroc,forest__all,0.84682,0.83304,0.85896
+auroc,boosting__values,0.83021,0.81593,0.84450
+auroc,boosting__test_orders,0.81041,0.79445,0.82720
+auroc,boosting__all,0.84367,0.83008,0.85661
+auroc,boosting__all - boosting__values,0.01346,0.00675,0.01975
+auroc,boosting__all - boosting__test_orders,0.03326,0.02214,0.04402
+auroc,boosting__values - boosting__test_orders,0.01980,0.00720,0.03266
+auprc,sirs,0.02962,0.02612,0.03349
+auprc,logistic__values,0.07374,0.06484,0.08569
+auprc,logistic__test_orders,0.08353,0.07351,0.09844
+auprc,logistic__all,0.09191,0.08096,0.10934
+auprc,forest__values,0.11025,0.09593,0.12623
+auprc,forest__test_orders,0.10784,0.09524,0.12236
+auprc,forest__all,0.12056,0.10508,0.13713
+auprc,boosting__values,0.09514,0.08460,0.10795
+auprc,boosting__test_orders,0.09738,0.08572,0.11301
+auprc,boosting__all,0.11297,0.09891,0.12867
+auprc,boosting__all - boosting__values,0.01783,0.00868,0.02728
+auprc,boosting__all - boosting__test_orders,0.01559,0.00281,0.02754
+auprc,boosting__values - boosting__test_orders,-0.00224,-0.01398,0.00942

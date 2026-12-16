@@ -1,0 +1,16 @@
+period,model,hours,positive_hours,prevalence,auroc,auprc,recall,precision,false_alarms_per_patient_day,patient_recall
+before first lactate,sirs,870929,9940,0.01141,0.63873,0.01890,0.46328,0.02092,5.93849,0.69551
+before first lactate,boosting__demographics,870929,9940,0.01141,0.69546,0.03645,0.30040,0.04253,1.85267,0.35577
+before first lactate,boosting__values,870929,9940,0.01141,0.80786,0.06728,0.52324,0.04988,2.72977,0.71875
+before first lactate,boosting__test_orders,870929,9940,0.01141,0.76723,0.06078,0.44225,0.04607,2.50847,0.58814
+before first lactate,boosting__all,870929,9940,0.01141,0.81710,0.07340,0.53310,0.05136,2.69695,0.72516
+before first lactate and blood gas,sirs,662182,6325,0.00955,0.64130,0.01628,0.42466,0.01862,5.13075,0.63210
+before first lactate and blood gas,boosting__demographics,662182,6325,0.00955,0.67929,0.02606,0.24854,0.03115,1.77185,0.30022
+before first lactate and blood gas,boosting__values,662182,6325,0.00955,0.80255,0.05165,0.47652,0.04317,2.42127,0.67686
+before first lactate and blood gas,boosting__test_orders,662182,6325,0.00955,0.74767,0.04766,0.38150,0.04022,2.08692,0.51092
+before first lactate and blood gas,boosting__all,662182,6325,0.00955,0.80882,0.05470,0.47921,0.04378,2.39945,0.67249
+after first lactate,sirs,369667,12423,0.03361,0.60266,0.04616,0.58625,0.04591,9.82692,0.81085
+after first lactate,boosting__demographics,369667,12423,0.03361,0.72619,0.09716,0.49771,0.10154,3.55202,0.52851
+after first lactate,boosting__values,369667,12423,0.03361,0.79007,0.12066,0.73766,0.07924,6.91368,0.86300
+after first lactate,boosting__test_orders,369667,12423,0.03361,0.77599,0.10942,0.70909,0.07492,7.06190,0.85327
+after first lactate,boosting__all,369667,12423,0.03361,0.80800,0.13236,0.74660,0.08492,6.48902,0.88665

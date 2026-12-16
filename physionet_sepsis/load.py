@@ -11,11 +11,12 @@ from botocore import UNSIGNED
 from botocore.config import Config
 from tqdm import tqdm
 
-BUCKET    = "physionet-open"
-PREFIX    = "challenge-2019/"
-SET_NAMES = {"A": "training_setA", "B": "training_setB"}
-DATA_DIR  = "data"
-OUT_DIR   = "processed"
+BUCKET      = "physionet-open"
+PREFIX      = "challenge-2019/"
+SET_NAMES   = {"A": "training_setA", "B": "training_setB"}
+DATA_DIR    = "data"
+OUT_DIR     = "processed"
+RESULTS_DIR = "results"
 
 
 def _list_files() -> list[tuple[str, str]]:
@@ -119,3 +120,33 @@ def save_features(
     with open(os.path.join(out_dir, "feature_groups.json"), "w") as f:
         json.dump(groups, f, indent=2)
     print(f"Saved features_train.parquet, features_test.parquet, feature_groups.json to {out_dir}/")
+
+
+def load_features(split_name: str, out_dir: str = OUT_DIR) -> tuple[pd.DataFrame, dict[str, list[str]]]:
+    """Read the feature table of one split ("train" or "test") and the feature-group lists."""
+    features = pd.read_parquet(os.path.join(out_dir, f"features_{split_name}.parquet"))
+    with open(os.path.join(out_dir, "feature_groups.json")) as f:
+        groups = json.load(f)
+    return features, groups
+
+
+def save_result(table: pd.DataFrame, name: str, results_dir: str = RESULTS_DIR) -> None:
+    """Write one result table to results_dir as CSV and print it."""
+    os.makedirs(results_dir, exist_ok=True)
+    table.to_csv(os.path.join(results_dir, f"{name}.csv"), index=False, float_format="%.5f")
+    print(f"\n[{name}]\n{table.round(3).to_string(index=False)}", flush=True)
+
+
+def load_result(name: str, results_dir: str = RESULTS_DIR) -> pd.DataFrame:
+    """Read back one result table written by save_result."""
+    return pd.read_csv(os.path.join(results_dir, f"{name}.csv"))
+
+
+def save_scores(scores: pd.DataFrame, name: str, out_dir: str = OUT_DIR) -> None:
+    """Write hourly risk scores to out_dir, so metrics can be recomputed without retraining."""
+    scores.to_parquet(os.path.join(out_dir, f"{name}.parquet"), index=False)
+
+
+def load_scores(name: str, out_dir: str = OUT_DIR) -> pd.DataFrame:
+    """Read back the hourly risk scores written by save_scores."""
+    return pd.read_parquet(os.path.join(out_dir, f"{name}.parquet"))

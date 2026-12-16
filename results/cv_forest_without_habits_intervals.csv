@@ -1,0 +1,25 @@
+metric,model,estimate,low,high,trained_on,tested_on
+auroc,all,0.82048,0.81140,0.83009,A,A
+auroc,without_habits,0.81427,0.80476,0.82389,A,A
+auroc,without_habits - all,-0.00621,-0.00866,-0.00377,A,A
+auprc,all,0.10616,0.09739,0.11554,A,A
+auprc,without_habits,0.10426,0.09587,0.11353,A,A
+auprc,without_habits - all,-0.00190,-0.00368,-0.00025,A,A
+auroc,all,0.81740,0.80565,0.82987,A,B
+auroc,without_habits,0.81495,0.80282,0.82752,A,B
+auroc,without_habits - all,-0.00245,-0.00572,-0.00005,A,B
+auprc,all,0.07360,0.06584,0.08279,A,B
+auprc,without_habits,0.07904,0.06955,0.08960,A,B
+auprc,without_habits - all,0.00544,0.00178,0.00963,A,B
+auroc,all,0.76018,0.75071,0.77094,B,A
+auroc,without_habits,0.75813,0.74761,0.76884,B,A
+auroc,without_habits - all,-0.00205,-0.00476,0.00021,B,A
+auprc,all,0.08664,0.08038,0.09360,B,A
+auprc,without_habits,0.08652,0.08012,0.09440,B,A
+auprc,without_habits - all,-0.00011,-0.00215,0.00231,B,A
+auroc,all,0.86235,0.85297,0.87305,B,B
+auroc,without_habits,0.85842,0.84885,0.86863,B,B
+auroc,without_habits - all,-0.00393,-0.00633,-0.00207,B,B
+auprc,all,0.12546,0.11157,0.14319,B,B
+auprc,without_habits,0.11993,0.10720,0.13690,B,B
+auprc,without_habits - all,-0.00553,-0.01069,-0.00132,B,B

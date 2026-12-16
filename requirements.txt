@@ -1,9 +1,11 @@
 pandas
 numpy
 scikit-learn
+joblib
 pyarrow
 tqdm
 boto3
 matplotlib
 seaborn
 pytest
+shap
