@@ -98,6 +98,7 @@ data/
 │   ├── preprocess.py        # patient-level stratified train/test split
 │   ├── features.py          # causal, per-patient feature engineering
 │   ├── train.py             # models and patient-grouped cross-validation
+│   ├── models.py            # Logistic Regression, Random Forest and LightGBM as imputing pipelines
 │   ├── evaluate.py          # AUROC/AUPRC, alarm metrics, utility score, bootstrap intervals
 │   ├── explain.py           # SHAP importance
 │   ├── figures.py           # plotting functions
@@ -107,6 +108,7 @@ data/
 ├── tests/
 │   ├── test_features.py     # exactness, causality and no-leakage tests for the features
 │   ├── test_train.py        # patient-disjoint folds, preprocessing fitted on training rows
+│   ├── test_models.py       # the three pipelines: imputer first, fitted on training rows only
 │   └── test_evaluate.py     # metrics checked by hand and against the official utility rules
 ├── results/                 # one CSV per experiment
 ├── docs/
@@ -179,6 +181,8 @@ each function is in [`docs/features_walkthrough.md`](docs/features_walkthrough.m
 ### Models
 
 SIRS rule (baseline) → Logistic Regression → Random Forest → gradient boosting (scikit-learn's `HistGradientBoostingClassifier`, the same family as LightGBM), all evaluated with the same patient-grouped folds. SHAP is used to explain predictions.
+
+`physionet_sepsis/models.py` also offers Logistic Regression, Random Forest and LightGBM (`make_model`). Each is a scikit-learn `Pipeline` that starts with a median imputer, so the imputation is fitted on the training rows only. It is not used by the experiments yet and no results from it are reported.
 
 ### The key experiment: patient or doctor?
 
