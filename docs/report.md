@@ -4,7 +4,6 @@
 
 Kayra Yılmaz · Semiha Şeker · Fatma Şevval Akgül · Benjamin Šukalo
 
-EE418 Introduction to Machine Learning · International University of Sarajevo · Fall 2026 · Draft of Dec 20, 2026
 
 ## Abstract
 
